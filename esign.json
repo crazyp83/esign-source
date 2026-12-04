@@ -18,6 +18,20 @@
       "iconURL": "https://raw.githubusercontent.com/crazyp83/battle_of_the_bulges/main/docs/icon.png",
       "tintColor": "0099cc",
       "size": 1131867289
+    },
+    {
+      "name": "Stash",
+      "bundleIdentifier": "com.crazyp83.stash4ios",
+      "developerName": "Stash",
+      "subtitle": "Full-screen viewer for your own Stash server",
+      "version": "1.0.0",
+      "versionDate": "2026-12-04",
+      "versionDescription": "Sign this IPA in eSign with your own certificate, then install it.",
+      "localizedDescription": "Stash for iPhone and iPad. It opens the Stash server you type in. A new install has no server address. Download the IPA, sign it in eSign with your own certificate, and install it.",
+      "downloadURL": "https://github.com/crazyp83/Stash4iOS/releases/download/ios-1.0.0/StashApp.ipa",
+      "iconURL": "https://raw.githubusercontent.com/crazyp83/Stash4iOS/main/StashApp/Assets.xcassets/AppIcon.appiconset/Icon-1024.png",
+      "tintColor": "007aff",
+      "size": 1208295
     }
   ],
   "news": []

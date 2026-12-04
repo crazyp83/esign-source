@@ -6,13 +6,13 @@
     {
       "repo": "crazyp83/Stash4iOS",
       "app": {
-        "name": "Stash4iOS",
-        "bundleIdentifier": "org.doylerules.stash",
-        "developerName": "crazyp83",
-        "subtitle": "Stash server viewer for iPhone, signed in eSign",
-        "version": "1.0",
-        "localizedDescription": "Stash4iOS is an iPhone viewer for a Stash server you host. Download the IPA, sign it in eSign with your own certificate, and install it. It needs iOS 15 or later.",
-        "iconURL": "https://raw.githubusercontent.com/crazyp83/Stash4iOS/main/Icon-1024.png"
+        "name": "Stash",
+        "bundleIdentifier": "com.crazyp83.stash4ios",
+        "developerName": "Stash",
+        "subtitle": "Full-screen viewer for your own Stash server",
+        "version": "1.0.0",
+        "localizedDescription": "Stash for iPhone and iPad. It opens the Stash server you type in. A new install has no server address. Download the IPA, sign it in eSign with your own certificate, and install it.",
+        "iconURL": "https://raw.githubusercontent.com/crazyp83/Stash4iOS/main/StashApp/Assets.xcassets/AppIcon.appiconset/Icon-1024.png"
       }
     }
   ]
