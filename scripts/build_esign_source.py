@@ -50,6 +50,7 @@ ICON_CANDIDATES = (
 )
 
 VERSION_FROM_TAG = re.compile(r"^(?:ios-|v)?(\d+\.\d+(?:\.\d+)*)$", re.IGNORECASE)
+BUNDLE_ID_LINE = re.compile(r"Bundle ID:\s*(\S+)", re.IGNORECASE)
 REPO_NAME = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 DATE_PREFIX = re.compile(r"^(\d{4}-\d{2}-\d{2})")
 
@@ -177,15 +178,57 @@ def ipa_assets(release: dict) -> list[dict]:
     return assets
 
 
-def select_release(releases: list[dict]) -> tuple[dict, list[dict]] | None:
-    """Newest non-draft, non-prerelease that has an .ipa, or None."""
+def tag_version(tag: str) -> tuple[int, ...] | None:
+    match = VERSION_FROM_TAG.fullmatch((tag or "").strip())
+    if not match:
+        return None
+    return tuple(int(part) for part in match.group(1).split("."))
+
+
+def stated_bundle_id(release: dict) -> str:
+    """Bundle id a release notes body declares, or "" when it declares none."""
+    match = BUNDLE_ID_LINE.search(str(release.get("body") or ""))
+    return match.group(1).strip() if match else ""
+
+
+def select_release(
+    releases: list[dict], bundle_id: str = ""
+) -> tuple[dict, list[dict]] | None:
+    """Highest-version release that has an .ipa.
+
+    Drafts and prereleases are ignored. ``ios-1.0.0`` sorts above ``ios-1.0``,
+    so a shorter tag cannot win just because it is newer or listed first.
+    A release whose notes name a different bundle id is dropped when the app's
+    current bundle id is known. That keeps Stash ``ios-1.0`` (org.doylerules.stash)
+    from replacing ``ios-1.0.0`` (com.crazyp83.stash4ios).
+    """
+    candidates = []
     for release in releases:
         if release.get("draft") or release.get("prerelease"):
             continue
         ipas = ipa_assets(release)
         if ipas:
-            return release, ipas
-    return None
+            candidates.append((release, ipas))
+    if bundle_id:
+        kept = []
+        for release, ipas in candidates:
+            stated = stated_bundle_id(release)
+            if stated and stated != bundle_id:
+                continue
+            kept.append((release, ipas))
+        if kept:
+            candidates = kept
+    if not candidates:
+        return None
+
+    def sort_key(item: tuple[dict, list[dict]]) -> tuple:
+        release = item[0]
+        version = tag_version(str(release.get("tag_name") or "")) or ()
+        published = str(release.get("published_at") or "")
+        return (version, published)
+
+    candidates.sort(key=sort_key)
+    return candidates[-1]
 
 
 def choose_ipa(ipas: list[dict], app: dict) -> dict:
@@ -343,7 +386,9 @@ def collect_repo(
             metadata_problem = f"docs/esign.json on {branch} is not JSON"
 
     releases = fetch_releases(github, owner, repo)
-    selected = select_release(releases)
+    chosen = app_metadata(metadata_doc, fallback if used_fallback else None)
+    bundle_id = clean_text(chosen.get("bundleIdentifier")) if isinstance(chosen, dict) else ""
+    selected = select_release(releases, bundle_id)
     if metadata_problem or selected is None:
         reasons = []
         if metadata_problem:
@@ -358,7 +403,6 @@ def collect_repo(
         return None, f"skipped {full_name}: " + "; ".join(reasons)
 
     release, ipas = selected
-    chosen = app_metadata(metadata_doc, fallback if used_fallback else None)
     if not isinstance(chosen, dict):
         detail = metadata_problem or "docs/esign.json has no app entry"
         return None, f"skipped {full_name}: {detail}"
@@ -533,6 +577,45 @@ def self_test() -> int:
     assert app_metadata(published, {"name": "Stash4iOS"})["name"] == "From repo"
     assert app_metadata({"apps": []}, {"name": "Stash4iOS"}) is None
     assert version_from_tag("ios-1.0.17", "1.0") == "1.0.17"
+
+    def stash_ipa(tag: str, size: int) -> dict:
+        return {
+            "name": "StashApp.ipa",
+            "size": size,
+            "browser_download_url": (
+                f"https://github.com/crazyp83/Stash4iOS/releases/download/{tag}/StashApp.ipa"
+            ),
+        }
+
+    # ios-1.0 is listed first and published later. It still loses: its version
+    # is lower, and its notes name the old bundle id.
+    old_stash = {
+        "draft": False,
+        "prerelease": False,
+        "tag_name": "ios-1.0",
+        "published_at": "2026-12-04T22:00:00Z",
+        "body": "Bundle ID: org.doylerules.stash",
+        "assets": [stash_ipa("ios-1.0", 1207731)],
+    }
+    new_stash = {
+        "draft": False,
+        "prerelease": False,
+        "tag_name": "ios-1.0.0",
+        "published_at": "2026-12-04T21:28:09Z",
+        "body": "Bundle ID: com.crazyp83.stash4ios\nBuild 122",
+        "assets": [stash_ipa("ios-1.0.0", 1208295)],
+    }
+    picked = select_release([old_stash, new_stash], "com.crazyp83.stash4ios")
+    assert picked is not None and picked[0]["tag_name"] == "ios-1.0.0"
+    by_version = select_release([old_stash, new_stash])
+    assert by_version is not None and by_version[0]["tag_name"] == "ios-1.0.0"
+    later_wrong = dict(
+        old_stash,
+        tag_name="ios-1.1",
+        published_at="2026-12-05T00:00:00Z",
+    )
+    kept_current = select_release([later_wrong, new_stash], "com.crazyp83.stash4ios")
+    assert kept_current is not None and kept_current[0]["tag_name"] == "ios-1.0.0"
 
     document = build_document([app])
     assert document["sourceURL"] == SOURCE_URL

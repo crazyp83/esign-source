@@ -37,7 +37,7 @@ A release with no IPA, including the old `vunknown` releases that only linked to
 
 4. Wait for the next scheduled run, or run it yourself: **Actions → Update eSign source → Run workflow**.
 
-The workflow commits `esign.json` only when a download URL, size, or version changed. A repo that does not have `docs/esign.json` yet can instead be an object with `repo` and `app` (name, bundle id, description, icon). The file in that repo replaces the object once it exists. `Stash4iOS` is the one entry that uses this, because that repository has no `docs/esign.json`.
+The workflow commits `esign.json` only when a download URL, size, or version changed. A repo that does not have `docs/esign.json` yet can instead be an object with `repo` and `app` (name, bundle id, description, icon). The file in that repo replaces the object once it exists. Stash keeps an object as a fallback; its `docs/esign.json` is what the source uses.
 
 ## How the list is rebuilt
 
@@ -45,38 +45,13 @@ The workflow commits `esign.json` only when a download URL, size, or version cha
 
 Name, description, tint, and icon come from `docs/esign.json`. The download URL, file size, version, and date come from the release asset. If `docs/esign.json` has no `iconURL`, the script looks for `docs/icon.png` or `Icon-1024.png` in that repo.
 
-## Not listed yet
+## Stash
 
-These three are in `repos.json` and will be picked up without another change here, once the gaps below are closed.
+Stash is `crazyp83/Stash4iOS`. Its bundle id is `com.crazyp83.stash4ios`. `docs/esign.json` on `main` supplies the name, description, and icon. The fallback in `repos.json` uses the same bundle id.
+
+The generator takes the highest version tag that has an `.ipa`. `ios-1.0.0` is chosen over `ios-1.0`. A release whose notes name a different bundle id is skipped, so the `ios-1.0` asset (bundle id `org.doylerules.stash`) is not listed.
+
+## Not listed yet
 
 - **Cockham Superheroes.** [PR #1](https://github.com/crazyp83/Cockham_Superheroes/pull/1) is open. `docs/esign.json` is on that branch, not on `main`. The only release (`vunknown`) has no IPA.
 - **Apocalypse.** [PR #1](https://github.com/crazyp83/apocalypse/pull/1) is open. `docs/esign.json` is on that branch, not on `main`. There are no releases.
-- **Stash4iOS.** It is in `repos.json`, with its name, bundle id `org.doylerules.stash`, and icon [`Icon-1024.png`](https://github.com/crazyp83/Stash4iOS/blob/main/Icon-1024.png). It is not in `esign.json` yet. **Build Stash4iOS** (`.github/workflows/build-ios.yml` on `main`, and the same publish gap on [PR #1](https://github.com/crazyp83/Stash4iOS/pull/1)) zips `StashApp.ipa` and stops at `actions/upload-artifact@v4`. That is an Actions artifact, not a GitHub Release. The Releases list is empty. There is nothing for eSign to download. This repository was not changed to invent a download URL.
-
-### What to add to Build Stash4iOS
-
-In `.github/workflows/build-ios.yml`, the job needs permission to publish, and one step after **Create IPA**. Keep the artifact upload if you want it in the Actions log. This source does not read artifacts.
-
-`CFBundleShortVersionString` in `StashApp/Info.plist` is `1.0`, so a fixed tag such as `ios-1.0` would collide on the second build. Put the Actions run number on the tag. The tag must look like `ios-1.0.42` or `v1.0.42` (digits separated by dots). The release must be a normal release: not a draft, and not a prerelease. The uploaded file must still be named `StashApp.ipa`.
-
-```yaml
-permissions:
-  contents: write
-
-# After the step that zips StashApp.ipa. The job already runs on macos-latest.
-- name: Publish unsigned IPA to GitHub Releases
-  if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-  env:
-    GH_TOKEN: ${{ github.token }}
-  run: |
-    VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' StashApp/Info.plist)
-    TAG="ios-${VERSION}.${GITHUB_RUN_NUMBER}"
-    gh release create "$TAG" StashApp.ipa \
-      --title "Stash4iOS ${VERSION}.${GITHUB_RUN_NUMBER}" \
-      --notes "Unsigned IPA. Sign it in eSign with your own certificate before installing. Bundle ID: org.doylerules.stash" \
-      --target "$GITHUB_SHA"
-```
-
-The repository setting **Settings → Actions → General → Workflow permissions** has to be **Read and write permissions**, or `GITHUB_TOKEN` cannot create the release even with `contents: write` in the file.
-
-No `docs/esign.json` is required for this app. After a build on `main` publishes `StashApp.ipa` on a Release, the next run of **Update eSign source** adds Stash4iOS. A later `docs/esign.json` on `main` would replace the name and description stored in `repos.json`.
