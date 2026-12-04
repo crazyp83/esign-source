@@ -1,0 +1,24 @@
+{
+  "name": "crazyp83",
+  "identifier": "com.crazyp83.esignsource",
+  "sourceURL": "https://raw.githubusercontent.com/crazyp83/esign-source/main/esign.json",
+  "subtitle": "Unsigned IPAs for eSign",
+  "description": "Unsigned iOS apps and games from crazyp83. Download an IPA from this source, then sign it in eSign with your own certificate before you install it.",
+  "apps": [
+    {
+      "name": "Battle of the Bulges",
+      "bundleIdentifier": "com.crazyp83.battleofthebulges",
+      "developerName": "EpicLust",
+      "subtitle": "Visual novel for iPhone, signed in eSign",
+      "version": "1.0.9",
+      "versionDate": "2026-12-04",
+      "versionDescription": "Build 9. Sign this IPA in eSign with your own certificate, then install it.",
+      "localizedDescription": "Battle of the Bulges for iPhone. Download the IPA from this source, sign it in eSign with your own certificate, and install it. The app is landscape and needs iOS 13 or later.",
+      "downloadURL": "https://github.com/crazyp83/battle_of_the_bulges/releases/download/ios-1.0.9/BattleoftheBulges.ipa",
+      "iconURL": "https://raw.githubusercontent.com/crazyp83/battle_of_the_bulges/main/docs/icon.png",
+      "tintColor": "0099cc",
+      "size": 1131867289
+    }
+  ],
+  "news": []
+}
