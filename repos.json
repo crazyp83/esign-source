@@ -1,0 +1,19 @@
+{
+  "repos": [
+    "crazyp83/battle_of_the_bulges",
+    "crazyp83/Cockham_Superheroes",
+    "crazyp83/apocalypse",
+    {
+      "repo": "crazyp83/Stash4iOS",
+      "app": {
+        "name": "Stash4iOS",
+        "bundleIdentifier": "org.doylerules.stash",
+        "developerName": "crazyp83",
+        "subtitle": "Stash server viewer for iPhone, signed in eSign",
+        "version": "1.0",
+        "localizedDescription": "Stash4iOS is an iPhone viewer for a Stash server you host. Download the IPA, sign it in eSign with your own certificate, and install it. It needs iOS 15 or later.",
+        "iconURL": "https://raw.githubusercontent.com/crazyp83/Stash4iOS/main/Icon-1024.png"
+      }
+    }
+  ]
+}

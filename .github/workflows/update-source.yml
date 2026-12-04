@@ -1,0 +1,43 @@
+name: Update eSign source
+
+# Rebuild esign.json from each repo in repos.json. The file is committed only
+# when an IPA URL, size, or version actually changed. GITHUB_TOKEN is the
+# built-in token; this workflow does not use a personal access token.
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-esign-source
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Check the source builder
+        run: python3 scripts/build_esign_source.py --self-test
+
+      - name: Rebuild esign.json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/build_esign_source.py
+
+      - name: Commit when the source changed
+        run: |
+          if git diff --quiet -- esign.json; then
+            echo "esign.json is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add esign.json
+          git commit -m "Update eSign source from the latest unsigned IPAs"
+          git push
