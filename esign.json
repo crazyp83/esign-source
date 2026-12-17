@@ -10,14 +10,14 @@
       "bundleIdentifier": "com.crazyp83.battleofthebulges",
       "developerName": "EpicLust",
       "subtitle": "Visual novel for iPhone, signed in eSign",
-      "version": "1.0.10",
-      "versionDate": "2026-12-04",
-      "versionDescription": "Build 10. Sign this IPA in eSign with your own certificate, then install it.",
+      "version": "1.0.12",
+      "versionDate": "2026-12-17",
+      "versionDescription": "Build 12. Sign this IPA in eSign with your own certificate, then install it.",
       "localizedDescription": "Battle of the Bulges for iPhone. Download the IPA from this source, sign it in eSign with your own certificate, and install it. The app is landscape and needs iOS 13 or later.",
-      "downloadURL": "https://github.com/crazyp83/battle_of_the_bulges/releases/download/ios-1.0.10/BattleoftheBulges.ipa",
+      "downloadURL": "https://github.com/crazyp83/battle_of_the_bulges/releases/download/ios-1.0.12/BattleoftheBulges.ipa",
       "iconURL": "https://raw.githubusercontent.com/crazyp83/battle_of_the_bulges/main/ios-icon.png",
       "tintColor": "0099cc",
-      "size": 1136479884
+      "size": 1146165625
     },
     {
       "name": "Cockham Superheroes",
