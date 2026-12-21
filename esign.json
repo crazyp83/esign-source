@@ -51,15 +51,15 @@
       "name": "Stash",
       "bundleIdentifier": "com.crazyp83.stash4ios",
       "developerName": "Stash",
-      "subtitle": "Full-screen viewer for your own Stash server",
-      "version": "2.0.7",
-      "versionDate": "2026-12-17",
-      "versionDescription": "Build 133. Sign this IPA in eSign with your own certificate, then install it.",
-      "localizedDescription": "Stash for iPhone and iPad. It opens the Stash server you type in. A new install has no server address. Download the IPA, sign it in eSign with your own certificate, and install it.",
-      "downloadURL": "https://github.com/crazyp83/Stash4iOS/releases/download/ios-2.0.7/StashApp.ipa",
+      "subtitle": "Native iPhone and iPad app for your own Stash server",
+      "version": "2.0.8",
+      "versionDate": "2026-12-21",
+      "versionDescription": "Build 208. Sign this IPA in eSign with your own certificate, then install it.",
+      "localizedDescription": "Stash for iPhone and iPad. It is a native app for the Stash server you type in. A new install has no server address. Download the IPA, sign it in eSign with your own certificate, and install it.",
+      "downloadURL": "https://github.com/crazyp83/Stash4iOS/releases/download/ios-2.0.8/StashApp.ipa",
       "iconURL": "https://raw.githubusercontent.com/crazyp83/Stash4iOS/main/StashApp/Assets.xcassets/AppIcon.appiconset/Icon-1024.png",
       "tintColor": "007aff",
-      "size": 3018609
+      "size": 3041085
     }
   ],
   "news": []
